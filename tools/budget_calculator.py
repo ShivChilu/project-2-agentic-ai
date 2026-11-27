@@ -5,6 +5,7 @@ Prevents duplicate deductions, ensures non-negative balances, and recalculates
 independent budget audits directly from approved transaction logs.
 """
 
+import threading
 from decimal import Decimal, ROUND_HALF_UP
 from typing import Dict, Any, List, Optional, Set
 
@@ -27,9 +28,19 @@ class BudgetCalculator:
     """Manages acquisition fund balances and transactional deductions."""
     
     def __init__(self, initial_budget: Optional[Decimal] = None):
+        self._lock = threading.RLock()
         self.initial_budget = to_decimal(initial_budget if initial_budget is not None else INITIAL_BUDGET)
         self.approved_purchases: List[Dict[str, Any]] = []
         self._approved_request_ids: Set[str] = set()
+
+    def sync_from_purchases(self, purchases: List[Dict[str, Any]]) -> None:
+        """Synchronize calculator transactions from memory records without losing existing ones."""
+        with self._lock:
+            for p in purchases:
+                req_id = p.get("request_id")
+                if req_id and req_id not in self._approved_request_ids:
+                    self.approved_purchases.append(p)
+                    self._approved_request_ids.add(req_id)
         
     def check_affordability(self, price: Any, current_balance: Optional[Decimal] = None) -> Dict[str, Any]:
         """Check whether the requested price can be afforded by the remaining budget."""

@@ -186,6 +186,7 @@ class AcquisitionWorkflow:
     ):
         self.memory = memory_service or SharedMemoryService()
         self.calculator = calculator or BudgetCalculator()
+        self.calculator.sync_from_purchases(self.memory.approved_purchases)
         
         # Instantiate 5 agents
         self.intake_agent = RequestIntakeAgent(memory_service=self.memory)

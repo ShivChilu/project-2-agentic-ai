@@ -38,6 +38,7 @@ if "memory" not in st.session_state:
 
 if "calculator" not in st.session_state:
     st.session_state.calculator = BudgetCalculator(initial_budget=INITIAL_BUDGET)
+    st.session_state.calculator.sync_from_purchases(st.session_state.memory.approved_purchases)
 
 if "workflow" not in st.session_state:
     st.session_state.workflow = AcquisitionWorkflow(
@@ -147,8 +148,8 @@ if nav_option == "📊 Dashboard & Decisions":
 
     # Key Metrics Bar
     col1, col2, col3, col4, col5 = st.columns(5)
-    remaining_b = st.session_state.calculator.get_remaining_budget()
-    total_spent = st.session_state.calculator.get_total_approved_expenditure()
+    remaining_b = st.session_state.memory.get_remaining_budget()
+    total_spent = st.session_state.memory.get_total_approved_expenditure()
     all_decisions = st.session_state.memory.final_decisions
     
     b_count = sum(1 for d in all_decisions if d.get("decision") == "BUY")
@@ -229,7 +230,8 @@ if nav_option == "📊 Dashboard & Decisions":
                             )
                             
                         st.session_state.last_result = res
-                        st.success(f"Request {res['request_id']} evaluated successfully!")
+                        st.session_state.calculator.sync_from_purchases(st.session_state.memory.approved_purchases)
+                        st.rerun()
                     except Exception as err:
                         st.error(f"Execution Error: {err}")
 
@@ -323,6 +325,8 @@ elif nav_option == "🧪 10-Case Benchmark":
                 df_eval, eval_summary = run_evaluation(reset_state=True)
                 st.session_state.eval_df = df_eval
                 st.session_state.eval_summary = eval_summary
+                st.session_state.memory.load_from_disk()
+                st.session_state.calculator.sync_from_purchases(st.session_state.memory.approved_purchases)
 
         df_eval = st.session_state.eval_df
         eval_summary = st.session_state.eval_summary
