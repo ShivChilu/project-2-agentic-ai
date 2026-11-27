@@ -106,8 +106,7 @@ st.markdown("""
 with st.sidebar:
     st.image("https://img.icons8.com/clouds/200/library.png", width=110)
     st.title("Acquisition Committee")
-    st.markdown("**Course:** CSE476 — Agentic AI & Automation")
-    st.markdown("**Project Ref:** Project 2 / Group 17")
+    st.caption("Autonomous Collection Governance System")
     
     # Mode indicator
     if llm_manager.is_demo_mode:
@@ -136,7 +135,7 @@ with st.sidebar:
         st.rerun()
 
     st.markdown("---")
-    st.caption("Priya Rawat (12314866)\nChiluveru Shiva Prasad (12304258)")
+    st.caption("Library Acquisition Multi-Agent System")
 
 
 # -------------------------------------------------------------------------------------------------
